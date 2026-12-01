@@ -24,6 +24,12 @@ ZYKO_TOOLS: list[dict[str, Any]] = [
         "name": "zyko_models",
         "description": "List AI models available to ZYKO across all configured providers.",
         "inputSchema": {"type": "object", "properties": {}, "required": []},
+        "annotations": {
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
+        },
     },
     {
         "name": "zyko_route",
@@ -34,6 +40,12 @@ ZYKO_TOOLS: list[dict[str, Any]] = [
                 "prompt": {"type": "string", "description": "sample prompt to size the estimate"}
             },
             "required": [],
+        },
+        "annotations": {
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": False,
         },
     },
     {
@@ -46,6 +58,12 @@ ZYKO_TOOLS: list[dict[str, Any]] = [
                 "model": {"type": "string", "description": "optional provider/model override"},
             },
             "required": ["prompt"],
+        },
+        "annotations": {
+            "readOnlyHint": False,
+            "destructiveHint": False,
+            "idempotentHint": False,
+            "openWorldHint": True,
         },
     },
     {
