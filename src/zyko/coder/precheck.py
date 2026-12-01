@@ -17,11 +17,13 @@ The report is structured with Arabic messages; ``ok`` means "deliver".
 from __future__ import annotations
 
 import ast
-import os
-import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from zyko.sandbox.contracts import PermissionContract
+from zyko.sandbox.jail import jail_level
+from zyko.sandbox.runner import run_tests
 
 from .plan import TEMPLATES, ProjectPlan
 from .templates import GenFile
@@ -41,6 +43,8 @@ class PrecheckReport:
     other_files: int = 0
     problems: list[str] = field(default_factory=list)
     test_output_tail: str = ""
+    # مستوى الحبس الفعلي أثناء تشغيل الاختبارات: none يعني أنه لم يُقم حبس
+    jail_level: str = "none"
 
     def add_problem(self, msg: str) -> None:
         self.problems.append(msg)
@@ -127,40 +131,47 @@ def check_directory(root: Path) -> PrecheckReport:
 
 
 def run_project_tests(root: Path, timeout: int = 180) -> PrecheckReport:
-    """البوابة 4: pytest داخل المشروع بمفسّر نظيف ومهلة محدودة."""
-    root = Path(root)
-    report = PrecheckReport()
-    env = dict(os.environ)
-    env["PYTHONDONTWRITEBYTECODE"] = "1"
-    env["PYTHONIOENCODING"] = "utf-8"
-    try:
-        # sys.executable ثابت وأوسطات مبرمجة — بلا shell ولا مدخلات مستخدم
-        # encoding صريح: رسائل pytest عربية والافتراضي على Windows cp1252
-        proc = subprocess.run(  # nosec B603
-            [sys.executable, "-m", "pytest", "-q", "--no-header", "-x"],
-            cwd=str(root),
-            capture_output=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout,
-            env=env,
-            check=False,
-        )
-    except subprocess.TimeoutExpired:
-        report.add_problem(f"اختبارات المشروع تجاوزت المهلة ({timeout} ث) — مرفوض")
-        return report
+    """البوابة 4: pytest داخل المشروع عبر المسار الآمن الموحّد.
 
-    tail = "\n".join((proc.stdout or "").splitlines()[-8:])
-    report.test_output_tail = tail
-    if proc.returncode == 5:
+    كل تنفيذ يمرّ الآن على ``zyko.sandbox.runner.run_tests()``: argv
+    قائمة، بيئة بيضاء، حارس ملفّ الظل، سقف مخرجات، ومهلة عقد. توقيع
+    ``full_gate`` وسلوكه العام لم يتغيّرا — الذي تغيّر هو الداخل فقط.
+    """
+    root = Path(root)
+    report = PrecheckReport(jail_level=jail_level())
+    # الاسم لا المسار المطلق: check_command يرفض المسارات المطلقة في argv
+    py_name = Path(sys.executable).name
+    if py_name.lower().endswith(".exe"):
+        py_name = py_name[:-4]
+    py_name = py_name or "python"
+    contract = PermissionContract.for_roots(
+        root,
+        allow_run_tests=True,
+        allowed_commands=(py_name, "python", "python3", "pytest"),
+        timeout_s=timeout,
+    )
+    result = run_tests(
+        contract,
+        argv=[py_name, "-m", "pytest", "-q", "--no-header", "-x"],
+        cwd=root,
+    )
+
+    tails = "\n".join(p for p in (result.stdout_tail, result.stderr_tail) if p)
+    report.test_output_tail = "\n".join(tails.splitlines()[-8:])
+    if result.timed_out:
+        # المهلة الفعلية هي مهلة العقد (سقفها 120 ث) لا قيمة الطلب الأصلية
+        report.add_problem(f"اختبارات المشروع تجاوزت المهلة ({int(contract.timeout_s)} ث) — مرفوض")
+    elif result.exit_code == 5:
         # pytest: لا اختبارات مجمَّعة — الجناح كله تخطّى أو فارغ؛ لا يُحسب نجاحًا
         report.add_problem("لم تُجمَع أي اختبارات (كلها متخطاة أو الجناح فارغ) — لا يُحسب نجاحًا")
-    elif proc.returncode != 0:
+    elif not result.ok:
         first_fail = next(
-            (ln for ln in (proc.stdout or "").splitlines() if ln.startswith("FAILED")),
+            (ln for ln in result.stdout_tail.splitlines() if ln.startswith("FAILED")),
             "",
         )
-        report.add_problem(f"اختبارات المشروع لم تمر (كود {proc.returncode}) {first_fail}".strip())
+        report.add_problem(
+            f"اختبارات المشروع لم تمر (كود {result.exit_code}) {result.reason_ar} {first_fail}".strip()
+        )
     return report
 
 
@@ -182,6 +193,7 @@ def full_gate(
         report.py_files += 0
         report.problems.extend(test_report.problems)
         report.test_output_tail = test_report.test_output_tail
+        report.jail_level = test_report.jail_level
         if test_report.problems:
             report.ok = False
     return report
