@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/tibatechapp-ship-it/zyko/actions/workflows/ci.yml/badge.svg)](https://github.com/tibatechapp-ship-it/zyko/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/badge/version-0.54.1-6366f1)](CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/tests-3243%20passing-22c55e)](.github/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/tests-3247%20collected-22c55e)](.github/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-3776ab?logo=python&logoColor=white)](pyproject.toml)
 [![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20macOS%20%7C%20Termux-10b981)](.github/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-3b82f6)](LICENSE)
@@ -33,8 +33,8 @@ re-computes any routing decision; byte-level determinism is a tested contract, n
 slogan). Works with **zero API keys** (deterministic brain), or a local model via
 Ollama, or any OpenAI-compatible cloud brain behind the same gates. Policy-as-code,
 MCP client+server, multi-user gateway, RAG essentials, agent crews, 2 mandatory
-dependencies, and first-class Android/Termux support. 3243 tests passing on
-Linux·macOS·Windows × Python 3.11–3.14. See [CHANGELOG](CHANGELOG.md) ·
+dependencies, and first-class Android/Termux support. 3247 collected tests on
+Linux·macOS·Windows × Python 3.11–3.14 (measured limits below). See [CHANGELOG](CHANGELOG.md) ·
 [Architecture](docs/ARCHITECTURE.md) · [Innovations](docs/INNOVATION.md).
 
 </div>
@@ -234,11 +234,19 @@ Linux · Windows · macOS · Android/Termux — مصفوفة CI خضراء عل�
 
 ```bash
 pytest -q
-# 3243 passed, 4 skipped  (أرقام التشغيل المرجعي الكامل — بوابة حقيقة الأرقام
-#                          تقرأ junit وتطابق الشارة والسطر آليًا؛ التخطيات
-#                          بيئية موثقة: نواة بلا Landlock/bwrap، ومزودات
-#                          شبكة بلا مفاتيح، وويندوز بلا preexec)
+# 3247 collected on this checkout — see the honest breakdown below.
+# بوابة حقيقة الأرقام تقرأ junit وتطابق الشارة والسطر آليًا؛ التخطيات
+# بيئية موثقة: نواة بلا Landlock/bwrap، ومزودات شبكة بلا مفاتيح، ويندوز بلا preexec
 ```
+
+
+## الحدود الحالية (أرقام مقيسة)
+
+- `python3 -m pytest --collect-only -q -o addopts=""` → `3247` اختبارًا مُجمَّعًا في هذه الشجرة، لا `3243`.
+- خط الأساس قبل توحيد مسار الاختبارات: `3222 passed, 24 skipped, 1 failed`؛ الفشل الوحيد هو `tests/test_platform_meta.py::test_android_detected_via_api_level_marker` (`OSKind.TERMUX` بدل ANDROID على Termux) ولا علاقة له بتوحيد المسار.
+- بعد التعديل: `3226 passed, 24 skipped, 1 failed`؛ الفرق `+4` من اختبارات الانحدار الجديدة، بدون فشل جديد.
+- SWE-bench: `3/44` حالة محلولة بالكامل؛ الرقم `6/44` يشمل ثلاثة إصلاحات حقيقية وليس معدل حلول كامل.
+- ZYKO حاليًا مولّد/مساعد Python محدود بالقوالب والمستودعات المدعومة؛ الأتمتة البرمجية العامة تجريبية. لا يُفتح المستودع للاستخدام المجتمعي الواسع قبل إغلاق فجوة تنفيذ اختبارات المشاريع المعزولة.
 
 ## النشر فوق منصات البرمجة
 
