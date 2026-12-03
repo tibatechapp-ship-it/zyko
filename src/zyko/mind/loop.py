@@ -34,7 +34,7 @@ from pathlib import Path
 from zyko.ai.receipt import hash_file
 from zyko.mind.autodetect import CoreDecision
 from zyko.mind.core import DeterministicCore, ModelCore, core_report
-from zyko.mind.critic import CriticReport, critique
+from zyko.mind.critic import CriticFinding, CriticReport, critique
 from zyko.mind.global_memory import GlobalMemory
 from zyko.mind.memory import MindMemory
 from zyko.mind.perception import perceive
@@ -506,8 +506,15 @@ class MindLoop:
             score_after = self._existing_score(target)
             receipt.rounds_ran = 1
 
+        tests_step = None
+        if perception.kind.value == "GENERATE":
+            tests_step = self._run_real_tests(out_path, write=write)
+            if tests_step is not None:
+                receipt.steps.append(tests_step)
+
         # ---- 4) النقد: معايير النجاح على الناتج الفعلي
         report = self._critique(perception, out_path, score_after, dry_run=not write)
+        report = self._with_test_verdict(report, tests_step)
         receipt.gaps_ar = report.gaps_ar
         receipt.steps.append(
             MindStepRecord(
@@ -714,6 +721,7 @@ class MindLoop:
             ok=result.ok,
             exit_code=result.exit_code,
             details_ar=f"اختبارات حقيقية على {shown} ملف اختبار — {result.reason_ar}",
+            evidence={"attempted": "true"},
         )
 
     def _critique(
@@ -758,6 +766,7 @@ class MindLoop:
         if tests_step is not None:
             receipt.steps.append(tests_step)
         re_report = self._critique(perception, out_path, score_after, dry_run=receipt.dry_run)
+        re_report = self._with_test_verdict(re_report, tests_step)
         receipt.gaps_ar = re_report.gaps_ar
         receipt.steps.append(
             MindStepRecord(
@@ -772,7 +781,29 @@ class MindLoop:
                 ),
             )
         )
+        receipt.steps.append(
+            MindStepRecord(
+                step="critic",
+                title_ar="إعادة النقد بعد التحسين",
+                ok=re_report.ok,
+                exit_code=0 if re_report.ok else 1,
+                details_ar=re_report.table_ar() or "لا معايير للفحص",
+            )
+        )
         return re_report
+
+    @staticmethod
+    def _with_test_verdict(report: CriticReport, tests_step: MindStepRecord | None) -> CriticReport:
+        """اجعل نتيجة الاختبارات المنفذة معيارًا حقيقيًا في النقد وإعادة المحاولة."""
+        if tests_step is None or tests_step.evidence.get("attempted") != "true":
+            return report
+        finding = CriticFinding(
+            criterion="اجتياز اختبارات المشروع الحقيقية",
+            kind="tests",
+            passed=tests_step.ok,
+            evidence_ar=tests_step.details_ar,
+        )
+        return CriticReport(findings=report.findings + (finding,))
 
     # ------------------------------------------------------------ الذاكرة
     def _remember(

@@ -440,6 +440,12 @@ def build_parser() -> argparse.ArgumentParser:
     _register_mind(p.add_subparsers(dest="mind_cmd"))
     p.set_defaults(func=cmd.cmd_mind)
 
+    # logic: الحاكم الكامل للمنطق القضيّ الكلاسيكي ضمن سقف معلن
+    p = sub.add_parser("logic", help="تحقق من الصلاحية واللزوم والتكافؤ والإشباع")
+    from zyko.tools.logic import register_to as _register_logic
+
+    _register_logic(p.add_subparsers(dest="logic_cmd", required=True))
+
     return parser
 
 
