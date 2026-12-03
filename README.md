@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/tibatechapp-ship-it/zyko/actions/workflows/ci.yml/badge.svg)](https://github.com/tibatechapp-ship-it/zyko/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/badge/version-0.54.1-6366f1)](CHANGELOG.md)
-[![Tests](https://img.shields.io/badge/tests-3243%20passing-22c55e)](.github/workflows/ci.yml)
+[![Tests](https://img.shields.io/badge/tests-3306%20passing-22c55e)](.github/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-3776ab?logo=python&logoColor=white)](pyproject.toml)
 [![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20macOS%20%7C%20Termux-10b981)](.github/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-3b82f6)](LICENSE)
@@ -33,7 +33,7 @@ re-computes any routing decision; byte-level determinism is a tested contract, n
 slogan). Works with **zero API keys** (deterministic brain), or a local model via
 Ollama, or any OpenAI-compatible cloud brain behind the same gates. Policy-as-code,
 MCP client+server, multi-user gateway, RAG essentials, agent crews, 2 mandatory
-dependencies, and first-class Android/Termux support. 3243 tests passing on
+dependencies, and first-class Android/Termux support. 3306 tests passing on
 Linux·macOS·Windows × Python 3.11–3.14. See [CHANGELOG](CHANGELOG.md) ·
 [Architecture](docs/ARCHITECTURE.md) · [Innovations](docs/INNOVATION.md).
 
@@ -140,7 +140,8 @@ real    0m0.828s
 | `zyko py <file.daad>` | ترجمة/تنفيذ بايثون عربية (ضاد) |
 | `zyko ai run` | جلسة ذكاء موثقة عبر البوابات (`planner` / `ollama` / `bestof`) |
 | `zyko mind run "الهدف" -o مجلد` | **الحلقة الإدراكية الكاملة** (المرحلة A من MIND.md): إدراك ← تخطيط ← تنفيذ ← نقد ← انعكاس وإعادة محاولة ← ذاكرة — حلقة ذاتية التصحيح: حرّاس مخرجات على كل مرحلة، وملاحظة انعكاس عربية من كل فشل تعود مدخلًا للمحاولة التالية تحت ميزانية صارمة لكل مرحلة، وكلها موثقة بالإيصال وذاكرة مشروع دائمة في `.zyko/mind/`. القلب تلقائي (`--brain auto` الافتراضي): أول مفتاح سحابي في البيئة أو نقطة Ollama محلية تفعّل دماغًا حقيقيًا خلف البوابات، والغياب يرجع الحتمي — والقرار في الإيصال بلا أي قيمة مفتاح |
-| `zyko mind run "الهدف" -o مجلد --tools` | **الأدوات المعزولة (الأولوية 3 + 5)**: جولة التحسين تشغّل اختبارات حقيقية (`pytest`/`unittest`) تحت عقد صلاحيات معلن — جذور محصورة، أمر من قائمة بيضاء بلا صدفة، بيئة بيضاء لا يعبر فيها سر، مهلة صارمة، وميزانية رقع لكل جلسة — وكل محاولة (مسموحة أو مرفوضة) موقّعة في سجل تدقيق JSONL بسلسلة sha256 كشف أي عبث بإعادة الحساب، وعلى Linux ≥ 5.13 تُقيَّد كتابة كود الابن نفسه بـ Landlock قبل التنفيذ — كتابة خارج الجذور `EPERM` من النواة لا وعد، ومستوى العزل يُعلن في السجل دائمًا (0.29.0) |
+| `zyko logic` | **منطق قضيّ كلاسيكي كامل** ضمن 16 متغيرًا: تحقق من الصلاحية واللزوم والتكافؤ والإشباع، وأثبت اللزوم بشهادة دقة قابلة للتحقق؛ مع حدود موارد صريحة — [التوثيق](docs/LOGIC.md) |
+| `zyko mind run "الهدف" -o مجلد --tools` | **الأدوات المعزولة (الأولوية 3 + 5)**: تشغّل اختبارات المشروع الحقيقية (`pytest`/`unittest`) بعد التوليد الأولي وكل جولة إصلاح؛ فشلها يدخل بوابة النقد ويطلب إعادة المحاولة ضمن الميزانية. التنفيذ تحت عقد صلاحيات معلن — جذور محصورة، أمر من قائمة بيضاء بلا صدفة، بيئة بيضاء لا يعبر فيها سر، مهلة صارمة — وكل محاولة (مسموحة أو مرفوضة) موقّعة في سجل تدقيق JSONL بسلسلة sha256 تكشف أي عبث، وعلى Linux ≥ 5.13 تُقيَّد كتابة كود الابن نفسه بـ Landlock قبل التنفيذ؛ مستوى العزل الفعلي يُعلن في السجل دائمًا (0.29.0) |
 | `zyko mind memory` | **الذاكرة العابرة للجلسات (الأولوية 4)**: دفتر جلسات JSONL ملحق-فقط بسلسلة sha256 يوقّع كل جلسة حلقة (الهدف بصمة لا نصًا — خصوصية بالتصميم)، ودروس عابرة للمشاريع بسقف حتمي (200 بإخلاء الأقدم أولًا) تُحمّل في كل جلسة قادمة أينما عمل العقل، واسترجاع حتمي بالبايت بلا عشوائية — والتدقيق يعاد حسابه من الرأس هنا: سلسلة مكسورة خروج 1 لا تحذير صامت |
 | `zyko ask / chat / route / serve` | البوابة والتوجيه متعدد المزوّدين |
 
@@ -234,7 +235,7 @@ Linux · Windows · macOS · Android/Termux — مصفوفة CI خضراء عل�
 
 ```bash
 pytest -q
-# 3243 passed, 4 skipped  (أرقام التشغيل المرجعي الكامل — بوابة حقيقة الأرقام
+# 3306 passed, 4 skipped  (أرقام التشغيل المرجعي الكامل — بوابة حقيقة الأرقام
 #                          تقرأ junit وتطابق الشارة والسطر آليًا؛ التخطيات
 #                          بيئية موثقة: نواة بلا Landlock/bwrap، ومزودات
 #                          شبكة بلا مفاتيح، وويندوز بلا preexec)

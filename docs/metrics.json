@@ -5,7 +5,7 @@
   "platform": "linux",
   "python": "3.12.16",
   "schema": "zyko.metrics/1",
-  "tests_passed": 3243,
+  "tests_passed": 3306,
   "tests_skipped": 4,
   "version": "0.54.1"
 }

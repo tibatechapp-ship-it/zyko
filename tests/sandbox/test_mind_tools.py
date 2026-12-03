@@ -11,7 +11,7 @@ import sys
 
 import pytest
 
-from zyko.mind.loop import MindLoop
+from zyko.mind.loop import MindLoop, MindStepRecord
 
 # تخطٍ موثق: النواة تعلن Landlock لكن إقامته تفشل في حاويات CI — بروبة إقامة تقرر.
 from zyko.sandbox import jail as _jail_mod
@@ -138,6 +138,39 @@ class TestFullLoop:
         audit_file = tmp_path / "audit.jsonl"
         if audit_file.is_file():
             assert AuditLog(audit_file).verify().ok
+
+    def test_initial_test_failure_triggers_refinement_and_retry(self, tmp_path, monkeypatch):
+        """فشل الاختبار الأولي يدخل النقد، وإعادة المحاولة تعيد تشغيله."""
+        session = ToolSession(
+            PermissionContract.for_roots(tmp_path, allow_run_tests=True),
+            AuditLog(tmp_path / "audit.jsonl"),
+        )
+        loop = MindLoop(tools=session, rounds=2)
+        attempts = []
+
+        def run_tests(_out_path, *, write):
+            attempts.append(write)
+            passed = len(attempts) > 1
+            return MindStepRecord(
+                step="tools",
+                title_ar="اختبارات حقيقية",
+                ok=passed,
+                exit_code=0 if passed else 1,
+                details_ar="نجحت الاختبارات" if passed else "فشلت الاختبارات",
+                evidence={"attempted": "true"},
+            )
+
+        monkeypatch.setattr(loop, "_run_real_tests", run_tests)
+        receipt = loop.run(GOAL, tmp_path / "proj")
+
+        assert receipt.ok
+        assert attempts == [True, True]
+        assert [step.ok for step in receipt.steps if step.step == "tools"] == [False, True]
+        assert any(
+            reflection["stage"] == "critic"
+            and "اجتياز اختبارات المشروع الحقيقية" in reflection["trigger_ar"]
+            for reflection in receipt.reflections
+        )
 
     def test_loop_tools_on_existing_code_unchanged(self, tmp_path):
         """مسار الكود القائم لا يتغير مع الأدوات — توثيق واحد صادق يبقى."""
