@@ -19,7 +19,7 @@
 
 > توليد ← مراجعة ← إصلاح ← حارس — من بوابة واحدة، بإيصالات توجيه قابلة للتحقق، وعلى أي منصة.
 
-النسخة **0.54.0** · اعتماديتان فقط (`httpx` و`PyYAML`) · بايثون 3.11 – 3.14
+النسخة **0.54.1** · اعتماديتان فقط (`httpx` و`PyYAML`) · بايثون 3.11 – 3.14
 
 ---
 
@@ -277,3 +277,7 @@ and AI Orchestration Platform. https://github.com/tibatechapp-ship-it/zyko
 ```
 
 </div>
+
+**zyko** من إنتاج **Vixona Technologies** — استوديو هندسة ذكاء اصطناعي. للاستفسار التجاري أو التكامل أو الدعم: [vixonasupport@gmail.com](mailto:vixonasupport@gmail.com?subject=%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%D8%A9%20zyko).
+
+[مشاريع Vixona](https://github.com/tibatechapp-ship-it/vixona) · [طلب استشارة](mailto:vixonasupport@gmail.com?subject=%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%D8%A9%20zyko) · [الإبلاغ عن ثغرة](SECURITY.md) · [دليل المساهمة](CONTRIBUTING.md) · [قواعد السلوك](CODE_OF_CONDUCT.md) · [سجل الإصدارات](CHANGELOG.md) · [التوثيق](https://tibatechapp-ship-it.github.io/zyko/)
